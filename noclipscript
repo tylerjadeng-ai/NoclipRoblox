@@ -1,0 +1,79 @@
+local Noclip = nil
+local Clip = nil
+
+function noclip()
+    Clip = false
+    local function Nocl()
+        if not Clip and game.Players.LocalPlayer.Character then
+            for _, v in ipairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                if v:IsA("BasePart") and v.CanCollide then
+                    v.CanCollide = false
+                end
+            end
+        end
+        task.wait(0.21)
+    end
+    Noclip = game:GetService("RunService").Stepped:Connect(Nocl)
+end
+
+function clip()
+    if Noclip then
+        Noclip:Disconnect()
+    end
+    Clip = true
+
+    -- Restore collisions so noclip ACTUALLY turns off
+    local char = game.Players.LocalPlayer.Character
+    if char then
+        for _, v in ipairs(char:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.CanCollide = true
+            end
+        end
+    end
+end
+
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "NoclipGUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Draggable frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 160, 0, 70)
+frame.Position = UDim2.new(0.05, 0, 0.2, 0)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.Parent = gui
+
+-- EASY draggable mode
+frame.Active = true
+frame.Draggable = true
+
+-- Button
+local button = Instance.new("TextButton")
+button.Parent = frame
+button.Size = UDim2.new(1, -10, 0, 40)
+button.Position = UDim2.new(0, 5, 0, 5)
+button.Text = "Enable Noclip"
+button.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+button.TextColor3 = Color3.new(1, 1, 1)
+button.TextScaled = true
+
+
+local enabled = false
+
+button.MouseButton1Click:Connect(function()
+    enabled = not enabled
+
+    if enabled then
+        noclip()
+        button.Text = "Disable Noclip"
+        button.BackgroundColor3 = Color3.fromRGB(170, 50, 50)
+    else
+        clip()
+        button.Text = "Enable Noclip"
+        button.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    end
+end)
